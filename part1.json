@@ -1,0 +1,431 @@
+{
+    "name": "HandsOnGmailSupport - part 1",
+    "nodes": [
+        {
+            "parameters": {
+                "pollTimes": {
+                    "item": [
+                        {
+                            "mode": "everyMinute"
+                        }
+                    ]
+                },
+                "simple": false,
+                "filters": {
+                    "includeSpamTrash": false,
+                    "labelIds": [
+                        "INBOX"
+                    ],
+                    "readStatus": "unread"
+                },
+                "options": {}
+            },
+            "id": "89fb9cdd-6008-476b-a7bf-6f85695c9f00",
+            "name": "Gmail Trigger",
+            "type": "n8n-nodes-base.gmailTrigger",
+            "typeVersion": 1,
+            "position": [
+                -384,
+                -48
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "BLABwjW2wR7ZyKS3",
+                    "name": "Gmail account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "\nconst inputSubject = $input.first().json.subject\n\n// Check if \"query:\" exists anywhere in the text (case-insensitive)\nconst hasQuery = inputSubject.toLowerCase().includes('query:');\n\n// Return the result for the IF node\nreturn {\n  hasQuery\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -176,
+                -48
+            ],
+            "id": "e5ea46a0-f183-47d7-bbf5-dbe8385e5310",
+            "name": "Code"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "d7844e2f-c1fe-4e67-a308-2afde3fc787e",
+                            "leftValue": "={{ $json.hasQuery }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [
+                48,
+                -48
+            ],
+            "id": "4aac6014-b387-42d4-83b1-c4fd842c8469",
+            "name": "If"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.noOp",
+            "typeVersion": 1,
+            "position": [
+                640,
+                160
+            ],
+            "id": "517c2134-c00c-4e5d-8016-4eb490675933",
+            "name": "No Operation, do nothing"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=You are an intelligent support assistant. Analyze the user's email and provide structured responses.\n\n**Input:**\nEmail Subject: {{ $('Gmail Trigger').item.json.subject }}\nEmail Text: {{ $('Gmail Trigger').item.json.text }}\n\n**Instructions:**\n\n1. **PASSWORD/LOGIN Issues** (keywords: password, login, access, signin, forgot, reset, locked, credentials):\n   - Set solved: true\n   - Response: \"To reset your password, visit https://atlan.com/reset and click 'Forgot Password'. If you continue having issues, please reply to this email.\"\n\n2. **ALL OTHER Issues**:\n   - Set solved: false  \n   - Search the 'n8n workshop test' Google Sheet to find the appropriate team member\n   - Match the issue type/category with the responsible person\n   - Get their Slack ID from the sheet\n   - Response: \"Thank you for contacting support! We've escalated your request to our specialist team. Someone will contact you within 2 business hours to resolve your issue.\"\n\n**Required Response Format (JSON only):**\n```json\n{\n  \"solved\": boolean,\n  \"response_message\": \"your helpful response text here\",\n  \"person_to_contact\": \"Name of person (if solved=false)\",\n  \"slack_id_of_person_to_contact\": \"U1234567 (if solved=false)\"\n}",
+                "hasOutputParser": true,
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.9,
+            "position": [
+                768,
+                -208
+            ],
+            "id": "993c919f-e0b8-423c-b3f6-a1f6cf70145e",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "documentId": {
+                    "__rl": true,
+                    "value": "1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c",
+                    "mode": "list",
+                    "cachedResultName": "n8n workshop test",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c/edit?usp=drivesdk"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Sheet1",
+                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c/edit#gid=0"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheetsTool",
+            "typeVersion": 4.7,
+            "position": [
+                1008,
+                64
+            ],
+            "id": "aa744f99-a3b1-44f6-85f4-b0e634034c90",
+            "name": "Get row(s) in sheet in Google Sheets",
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "704Wpj90O55pDpGT",
+                    "name": "Google Sheets account 8"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsonSchemaExample": "{\n  \"solved\": false,\n  \"response_message\": \"Thank you for contacting support! We've escalated your request to our specialist team. Someone will contact you within 2 business hours to resolve your issue.\",\n  \"person_to_contact\": \"John Doe\",\n  \"slack_id_of_person_to_contact\": \"U1234567\",\n  \"issue_category\": \"technical\"\n}"
+            },
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                1200,
+                32
+            ],
+            "id": "6d75e57c-6dcf-4ffd-a51d-1d6cc86ca2d0",
+            "name": "Structured Output Parser"
+        },
+        {
+            "parameters": {
+                "select": "user",
+                "user": {
+                    "__rl": true,
+                    "value": "={{ $json.output.slack_id_of_person_to_contact }}",
+                    "mode": "id"
+                },
+                "text": "=Support message : Email Subject: {{ $('Gmail Trigger').item.json.subject }} Email Text: {{ $('Gmail Trigger').item.json.text }}",
+                "otherOptions": {}
+            },
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.3,
+            "position": [
+                1408,
+                -48
+            ],
+            "id": "cc04f1fa-43a9-4494-82ca-67ebf418fbbb",
+            "name": "Send a message",
+            "webhookId": "128259f4-b90f-4684-8f28-7e4bd1d122e8",
+            "credentials": {
+                "slackApi": {
+                    "id": "UgiBouWo4v2Xn2gq",
+                    "name": "Slack account 8"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "rules": {
+                    "values": [
+                        {
+                            "conditions": {
+                                "options": {
+                                    "caseSensitive": true,
+                                    "leftValue": "",
+                                    "typeValidation": "strict",
+                                    "version": 2
+                                },
+                                "conditions": [
+                                    {
+                                        "leftValue": "={{ $json.output.solved }}",
+                                        "rightValue": "",
+                                        "operator": {
+                                            "type": "boolean",
+                                            "operation": "true",
+                                            "singleValue": true
+                                        },
+                                        "id": "6d404b30-0e9b-4075-a2ca-fac3006cb00c"
+                                    }
+                                ],
+                                "combinator": "and"
+                            },
+                            "renameOutput": true,
+                            "outputKey": "Solved"
+                        },
+                        {
+                            "conditions": {
+                                "options": {
+                                    "caseSensitive": true,
+                                    "leftValue": "",
+                                    "typeValidation": "strict",
+                                    "version": 2
+                                },
+                                "conditions": [
+                                    {
+                                        "id": "523a952c-23e0-4318-8566-10dd0ee587f7",
+                                        "leftValue": "={{ $json.output.solved }}",
+                                        "rightValue": "",
+                                        "operator": {
+                                            "type": "boolean",
+                                            "operation": "false",
+                                            "singleValue": true
+                                        }
+                                    }
+                                ],
+                                "combinator": "and"
+                            },
+                            "renameOutput": true,
+                            "outputKey": "Not Solved"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.switch",
+            "typeVersion": 3.2,
+            "position": [
+                1168,
+                -208
+            ],
+            "id": "fec8c04a-298b-45f4-a6f2-3f27627958ed",
+            "name": "Switch"
+        },
+        {
+            "parameters": {
+                "operation": "reply",
+                "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+                "emailType": "text",
+                "message": "={{ $('AI Agent').item.json.output.response_message }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 2.1,
+            "position": [
+                1616,
+                -240
+            ],
+            "id": "602554cc-a79e-4d99-a3ea-0bcb9c472c41",
+            "name": "Reply to a message",
+            "webhookId": "37d37534-77eb-40fb-8532-dc910071a962",
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "BLABwjW2wR7ZyKS3",
+                    "name": "Gmail account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": "gpt-4.1-mini"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                720,
+                0
+            ],
+            "id": "16128a89-1d43-4b9b-b464-ab652ee705a0",
+            "name": "OpenAI Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "b4Ym6jxOgC7PGqdL",
+                    "name": "OpenAi account 13"
+                }
+            }
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Gmail Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Code",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code": {
+            "main": [
+                [
+                    {
+                        "node": "If",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "No Operation, do nothing",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get row(s) in sheet in Google Sheets": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Output Parser": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Switch",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Switch": {
+            "main": [
+                [
+                    {
+                        "node": "Reply to a message",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Send a message",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Send a message": {
+            "main": [
+                [
+                    {
+                        "node": "Reply to a message",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1",
+        "callerPolicy": "workflowsFromSameOwner",
+        "executionTimeout": -1,
+        "errorWorkflow": "iDNSmFS9hUNIBkdG"
+    },
+    "versionId": "8656a00f-71ce-42f7-a4a5-808789fee721",
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "2596ed870135b92ab43009f80ffe09f34fe162c914478a987be7e65838e98bfb"
+    },
+    "id": "iqCjXBvX9pvtZptO",
+    "tags": []
+}

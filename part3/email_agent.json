@@ -1,0 +1,197 @@
+{
+    "name": "Email Agent",
+    "nodes": [
+        {
+            "parameters": {
+                "operation": "getAll",
+                "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+                "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+                "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+                "filters": {},
+                "options": {}
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.1,
+            "position": [
+                240,
+                96
+            ],
+            "id": "ce9d43b3-3355-4d43-a3b1-3e7e8f355527",
+            "name": "Get many messages in Gmail",
+            "webhookId": "9f5c52a5-d802-4d97-904e-cbc2ccd65efb",
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "BLABwjW2wR7ZyKS3",
+                    "name": "Gmail account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "Claude 4 Sonnet",
+                    "mode": "list",
+                    "cachedResultName": "Claude 4 Sonnet"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                -160,
+                16
+            ],
+            "id": "26092c4c-0705-410c-adf7-d2cdd8eaf163",
+            "name": "OpenAI Chat Model2",
+            "credentials": {
+                "openAiApi": {
+                    "id": "b4Ym6jxOgC7PGqdL",
+                    "name": "OpenAi account 13"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "reply",
+                "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+                "emailType": "text",
+                "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.1,
+            "position": [
+                0,
+                112
+            ],
+            "id": "5a1a6886-24ee-4f2c-9aef-24bbe676a344",
+            "name": "Reply to a message in Gmail",
+            "webhookId": "c1a4ca5e-461b-4cb2-b6a2-32075572da27",
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "BLABwjW2wR7ZyKS3",
+                    "name": "Gmail account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "markAsRead",
+                "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}"
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.1,
+            "position": [
+                112,
+                256
+            ],
+            "id": "cc70fdb2-080d-409a-8cc9-6e73c57fc35a",
+            "name": "Mark a message as read in Gmail",
+            "webhookId": "8d267c95-07a8-4c27-bf79-d93ffb81e9f6",
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "BLABwjW2wR7ZyKS3",
+                    "name": "Gmail account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.query }}",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.9,
+            "position": [
+                -80,
+                -160
+            ],
+            "id": "a732ff8b-28bd-4399-acf9-36e3ed5a2cc8",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "inputSource": "jsonExample",
+                "jsonExample": "{\n  \"query\": \"example\"\n}"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -336,
+                -160
+            ],
+            "id": "375215c0-3299-44b7-b8f5-581c8fdd2845",
+            "name": "When Executed by Another Workflow"
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "OpenAI Chat Model2": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Reply to a message in Gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Mark a message as read in Gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get many messages in Gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "versionId": "7a3eb027-8697-408b-88d1-0c85c213385b",
+    "meta": {
+        "instanceId": "2596ed870135b92ab43009f80ffe09f34fe162c914478a987be7e65838e98bfb"
+    },
+    "id": "L7Tp9RMEjxlTNzHp",
+    "tags": []
+}
