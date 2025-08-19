@@ -1,0 +1,262 @@
+{
+  "name": "part4 - mcp",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -48
+      ],
+      "id": "9acc0beb-6955-443d-a2a9-7caa259f9cc6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('User', ``, 'string') }}",
+          "mode": "id"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Blocks', ``, 'string') }}",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_Text', ``, 'string') }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        352,
+        256
+      ],
+      "id": "b2d54143-7b34-4c6c-b1bd-e3e4311e4b03",
+      "name": "Send a message in Slack",
+      "webhookId": "cbb186e2-644e-4d1a-b28d-08ea48d8eb12",
+      "credentials": {
+        "slackApi": {
+          "id": "UgiBouWo4v2Xn2gq",
+          "name": "Slack account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c",
+          "mode": "list",
+          "cachedResultName": "n8n workshop test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k_nASTCbgiZB97MCBsob__6ELRVGxURMAQPIUED9w2c/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        240
+      ],
+      "id": "4d334873-c02b-496e-b26e-6e9ff89e0733",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "704Wpj90O55pDpGT",
+          "name": "Google Sheets account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this for sending emails, getting emails data or marking emails as read or unread",
+        "workflowId": {
+          "__rl": true,
+          "value": "L7Tp9RMEjxlTNzHp",
+          "mode": "list",
+          "cachedResultName": "Email Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        256
+      ],
+      "id": "fbc82111-c8b8-41e9-936c-830b675b67c1",
+      "name": "Call n8n Workflow Tool"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "Claude 4 Sonnet",
+          "mode": "list",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        288
+      ],
+      "id": "a7852c8d-a005-4f6c-8b28-7d8f650a1606",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "b4Ym6jxOgC7PGqdL",
+          "name": "OpenAi account 13"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Intelligent Multi-Agent Support System  \nProcess emails in batches for efficiency.  \n\n---\n\n## Batch Processing Workflow\n\n### 1. Batch Email Retrieval\n- Use Gmail tool to get latest 5 emails in a single call  \n- From these emails, filter only the **unread** ones  \n- From unread emails, find those with `\"query:\"` anywhere in subject (**case-insensitive**)  \n- Store matching emails in `mails_to_process` array  \n- If no query emails found, exit with summary:  \n  > \"No unread support queries found in latest emails\"  \n\n---\n\n### 2. Batch Data Extraction\nExtract all required data from `mails_to_process` in one operation:  \n- `email_id`  \n- `subject`  \n- `message_text`  \n- `sender_email`  \n- `sender_name`  \n\n---\n\n### 3. Batch Categorization\nFor all emails at once, categorize each:  \n- **PASSWORD/LOGIN** → keywords: password, login, access, signin, forgot, reset, locked, credentials  \n\n-- Or if query contains anyting related to repositries? like atlanhq/frontend or any other repo the use devin mcp tool to get invo about it and reply the answer() using some good formatting and styling and also not too long, just like a support agent would) straight back through mail and exist the process. no need to continue( note user can send just the repo name like atlan-frontend , but you have to call mcp with atlanhq/{repo_name})\n\n- **OTHER** → everything else requiring escalation  \n\n---\n\n### 4. Batch Google Sheets Lookup\n- Make call to Google Sheets tool to get all team assignments  \n- Store the lookup table for reuse across all emails  \n- Match each non-password issue to appropriate team member  \n\n---\n\n### 5. Batch Actions Execution\n**For Password Issues (solved = true):**  \n- Queue response:  \n  > Hi [name], visit https://atlan.com/reset for password reset...  \n\n**For Other Issues (solved = false):**  \n- Queue Slack notification to assigned person  \n- Queue response:  \n  > Hi [name], escalated to specialist team...  \n\n---\n\n### 6. Batch Slack Notifications\n- Send all Slack messages in organized format  \n\n---\n\n### 7. Batch Email Replies & Cleanup\n- Send all email replies using **batch Gmail operations**  \n- Mark all processed emails as **read in batch**  \n- Log all actions taken  \n\n---\n\n### 8. Comprehensive Text Summary\nProvide a **detailed narrative summary** in this format.  \n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "d8763a9d-7477-4358-b1b6-9932d13c82ff",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.devin.ai/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        416
+      ],
+      "id": "94e15c32-bc25-42ec-ab5f-7cef644a3d66",
+      "name": "Devin MCP",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "xHqWDniUjFBssogT",
+          "name": "Bearer Auth account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devin MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "efb85441-f9e9-46e2-b5fc-fc41fd170259",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2596ed870135b92ab43009f80ffe09f34fe162c914478a987be7e65838e98bfb"
+  },
+  "id": "C4tvLC9mieSH5Auh",
+  "tags": []
+}
